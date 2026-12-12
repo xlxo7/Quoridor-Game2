@@ -43,20 +43,35 @@ class GameState:
 
         return False
         
-    def place_wall(self, position, orientation):
-        current_player = self.current_player
-        
-        if current_player.current_number_of_walls() < 1 or not self.board.is_wall_legal(position, orientation):
+    def is_wall_placement_legal(self, position, orientation):
+        """Single source of truth for wall legality.
+
+        Checks the player's wall budget, the board rules (boundaries,
+        overlap, crossing) AND the no-trapping rule: both players must
+        still have a path to their goal. place_wall(), get_legal_actions()
+        and the UI preview all use this so they can never disagree.
+        """
+        if self.current_player.current_number_of_walls() < 1:
             return False
-        
+
+        if not self.board.is_wall_legal(position, orientation):
+            return False
+
         self.board.add_wall(position, orientation)
-        
-        for player in [current_player, self.next_player]:
-            if shortest_path(self.board, player.get_position(), player.goal_row) == None:
-                    self.board.remove_wall(position, orientation)
-                    return False
-        
-        current_player.add_wall()
+        try:
+            return all(
+                shortest_path(self.board, player.get_position(), player.goal_row) is not None
+                for player in (self.current_player, self.next_player)
+            )
+        finally:
+            self.board.remove_wall(position, orientation)
+
+    def place_wall(self, position, orientation):
+        if not self.is_wall_placement_legal(position, orientation):
+            return False
+
+        self.board.add_wall(position, orientation)
+        self.current_player.add_wall()
         self.switch_turn()
         return True
         
@@ -70,28 +85,13 @@ class GameState:
         
         # walls
         if self.current_player.current_number_of_walls() > 0:
-            players = [self.current_player, self.next_player]
-
-            for row in range(GRID_ROW):
-                for col in range(GRID_COL):
+            for row in range(GRID_ROW - 1):
+                for col in range(GRID_COL - 1):
                     position = (row, col)
-                        
-                    for orientation in ['v', 'h']:
-                        
-                        if self.board.is_wall_legal(position, orientation):
-                            self.board.add_wall(position, orientation)
-                            
-                            try:
-                                is_valid_paths = []
-                                
-                                for player in players:
-                                    has_valid_path = shortest_path(self.board, player.get_position(), player.goal_row) is not None
-                                    is_valid_paths.append(has_valid_path)
-                                    
-                                if all(is_valid_paths):
-                                    legal_actions.append(("wall", position, orientation))
-                            finally:
-                                self.board.remove_wall(position, orientation)
+
+                    for orientation in ('v', 'h'):
+                        if self.is_wall_placement_legal(position, orientation):
+                            legal_actions.append(("wall", position, orientation))
         return legal_actions
     
     def clone(self):
