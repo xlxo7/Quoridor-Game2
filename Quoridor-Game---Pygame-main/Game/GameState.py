@@ -4,6 +4,15 @@ from Game.pathfinding import shortest_path
 from constants import *
 from copy import deepcopy
 
+# ---------------------------------------------------------------------------
+# Heuristic weights (documented in "Implemented AI Algorithms" in the report)
+# The race (shortest-path difference) is the dominant term; the other terms
+# are deliberately kept small so they refine decisions without overriding it.
+# ---------------------------------------------------------------------------
+W_WIN_THREAT = 3.0   # bonus/penalty when a player is one step from the goal
+W_WALL = 0.1         # value of one remaining wall            (H2 only)
+W_MOBILITY = 0.3     # value of one extra legal pawn move     (H2 only)
+
 
 class GameState:
     def __init__(self, player1_name = "Player 1", player2_name = "Player 2", vs_ai = False, human_color = "blue"):
@@ -109,6 +118,18 @@ class GameState:
         return False
     
     def evaluate(self, is_AI_player1, heuristic="h1"):
+        """Score a board state from the AI player's point of view.
+
+        H1 (race + threats): shortest-path difference for both players,
+        plus a bonus/penalty when someone is one step from winning.
+        H2 (composite): H1 plus remaining walls and pawn mobility.
+
+        Note: the old "+/-0.5 side-to-move" term was removed because, at a
+        fixed search depth, the side to move is identical at every leaf, so
+        that term was a constant and could not affect any decision. The
+        "tempo advantage" is now measured from the board itself (who is
+        ahead in the race, and who has an immediate winning threat).
+        """
         opponent = self.player2 if is_AI_player1 else self.player1
         AI_player = self.player1 if is_AI_player1 else self.player2
 
@@ -136,25 +157,25 @@ class GameState:
         if opponent_distance is None:
             return float("inf")
 
-        distance_score = opponent_distance - AI_distance
+        # Race / tempo: how many moves ahead of the opponent the AI is.
+        race_score = opponent_distance - AI_distance
 
-        turn_advantage_score = (
-            0.5 if self.current_player == AI_player else -0.5
-        )
+        # Real, position-dependent tempo signal: an immediate winning threat.
+        threat_score = 0.0
+        if AI_distance == 1:
+            threat_score += W_WIN_THREAT
+        if opponent_distance == 1:
+            threat_score -= W_WIN_THREAT
+
+        h1_score = race_score + threat_score
+
+        if heuristic == "h1":
+            return h1_score
 
         wall_score = (
             AI_player.current_number_of_walls()
             - opponent.current_number_of_walls()
         )
-
-        h1_score = (
-            distance_score
-            + turn_advantage_score
-            + 0.05 * wall_score
-        )
-
-        if heuristic == "h1":
-            return h1_score
 
         AI_moves = self.board.get_legal_moves(
             AI_player.get_position(),
@@ -169,6 +190,10 @@ class GameState:
         mobility_score = len(AI_moves) - len(opponent_moves)
 
         if heuristic == "h2":
-            return h1_score + 0.2 * mobility_score
+            return (
+                h1_score
+                + W_WALL * wall_score
+                + W_MOBILITY * mobility_score
+            )
 
         raise ValueError("Unknown heuristic")
