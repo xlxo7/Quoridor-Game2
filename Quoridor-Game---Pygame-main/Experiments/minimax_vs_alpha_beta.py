@@ -1,3 +1,8 @@
+# DEPRECATED (Step 6): superseded by ../experiment.py - the unified
+# protocol with a fixed seed, 6 test instances and CSV/JSON output.
+# From the project root run:  python experiment.py --mode all
+# This file is kept only as a legacy demo; do not cite its numbers
+# in the report.
 
 from Game.GameState import GameState
 from AI.minimax import minimax

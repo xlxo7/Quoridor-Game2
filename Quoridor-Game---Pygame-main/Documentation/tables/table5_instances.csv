@@ -1,0 +1,7 @@
+﻿id,description,walls_on_board,p1,p2,walls_left_p1,walls_left_p2,legal_actions
+I1,"Empty board (baseline, wall placements legal)",0,"(0, 4)","(8, 4)",10,10,131
+I2,"Two central barriers, late game",2,"(0, 4)","(8, 4)",0,0,3
+I3,Side race with scattered walls,3,"(3, 1)","(7, 7)",0,0,4
+I4,"Asymmetric race, player 1 ahead",2,"(4, 2)","(7, 6)",0,0,3
+I5,Immediate win threat for player 1,2,"(7, 4)","(2, 4)",0,0,3
+I6,"Dense endgame, five walls on board",5,"(2, 3)","(6, 5)",0,0,4

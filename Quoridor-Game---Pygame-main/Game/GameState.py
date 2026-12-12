@@ -59,6 +59,9 @@ class GameState:
         overlap, crossing) AND the no-trapping rule: both players must
         still have a path to their goal. place_wall(), get_legal_actions()
         and the UI preview all use this so they can never disagree.
+
+        The path check uses the wall-only shortest_path (pawns ignored),
+        which is the standard Quoridor no-trapping rule.
         """
         if self.current_player.current_number_of_walls() < 1:
             return False
@@ -129,6 +132,11 @@ class GameState:
         that term was a constant and could not affect any decision. The
         "tempo advantage" is now measured from the board itself (who is
         ahead in the race, and who has an immediate winning threat).
+
+        Distances come from the wall-only BFS (see pathfinding.py): a jump
+        over the opponent can make the reported distance one step larger
+        than the real number of moves. This approximation is documented and
+        measured in the report rather than hidden in the code.
         """
         opponent = self.player2 if is_AI_player1 else self.player1
         AI_player = self.player1 if is_AI_player1 else self.player2

@@ -147,7 +147,7 @@ def main():
 
         is_wall_legal = (
             wall_position is not None
-            and game_state.board.is_wall_legal(wall_position, wall_orientation)
+            and game_state.is_wall_placement_legal(wall_position, wall_orientation)
         )
 
         preview_color = (

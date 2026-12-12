@@ -1,0 +1,387 @@
+{
+  "config": {
+    "mode": "all",
+    "seed": 20261212,
+    "depths": "1,2",
+    "repeats": 1,
+    "games": 2,
+    "ai_depth": 1,
+    "max_turns": 60,
+    "allow_slow": false,
+    "out": "results"
+  },
+  "search_by_algorithm": {
+    "minimax": {
+      "runs": 24,
+      "mean_time_ms": 2295.917,
+      "mean_nodes": 1419.5,
+      "total_pruned": 0
+    },
+    "alpha_beta": {
+      "runs": 24,
+      "mean_time_ms": 751.944,
+      "mean_nodes": 49.3,
+      "total_pruned": 32884
+    }
+  },
+  "minimax_vs_alpha_beta": [
+    {
+      "instance_id": "I1",
+      "heuristic": "h1",
+      "depth": 1,
+      "minimax_time_ms": 152.701,
+      "alpha_beta_time_ms": 167.88,
+      "speedup": 0.91,
+      "minimax_nodes": 131,
+      "alpha_beta_nodes": 131,
+      "node_reduction_pct": 0.0,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I1",
+      "heuristic": "h1",
+      "depth": 2,
+      "minimax_time_ms": 27194.612,
+      "alpha_beta_time_ms": 8603.624,
+      "speedup": 3.16,
+      "minimax_nodes": 16808,
+      "alpha_beta_nodes": 392,
+      "node_reduction_pct": 97.7,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I1",
+      "heuristic": "h2",
+      "depth": 1,
+      "minimax_time_ms": 136.394,
+      "alpha_beta_time_ms": 140.296,
+      "speedup": 0.97,
+      "minimax_nodes": 131,
+      "alpha_beta_nodes": 131,
+      "node_reduction_pct": 0.0,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I1",
+      "heuristic": "h2",
+      "depth": 2,
+      "minimax_time_ms": 27518.786,
+      "alpha_beta_time_ms": 9063.65,
+      "speedup": 3.04,
+      "minimax_nodes": 16808,
+      "alpha_beta_nodes": 393,
+      "node_reduction_pct": 97.7,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I2",
+      "heuristic": "h1",
+      "depth": 1,
+      "minimax_time_ms": 1.881,
+      "alpha_beta_time_ms": 2.236,
+      "speedup": 0.84,
+      "minimax_nodes": 3,
+      "alpha_beta_nodes": 3,
+      "node_reduction_pct": 0.0,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I2",
+      "heuristic": "h1",
+      "depth": 2,
+      "minimax_time_ms": 7.412,
+      "alpha_beta_time_ms": 3.881,
+      "speedup": 1.91,
+      "minimax_nodes": 12,
+      "alpha_beta_nodes": 8,
+      "node_reduction_pct": 33.3,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I2",
+      "heuristic": "h2",
+      "depth": 1,
+      "minimax_time_ms": 1.977,
+      "alpha_beta_time_ms": 3.041,
+      "speedup": 0.65,
+      "minimax_nodes": 3,
+      "alpha_beta_nodes": 3,
+      "node_reduction_pct": 0.0,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I2",
+      "heuristic": "h2",
+      "depth": 2,
+      "minimax_time_ms": 6.811,
+      "alpha_beta_time_ms": 4.867,
+      "speedup": 1.4,
+      "minimax_nodes": 12,
+      "alpha_beta_nodes": 8,
+      "node_reduction_pct": 33.3,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I3",
+      "heuristic": "h1",
+      "depth": 1,
+      "minimax_time_ms": 1.803,
+      "alpha_beta_time_ms": 2.069,
+      "speedup": 0.87,
+      "minimax_nodes": 4,
+      "alpha_beta_nodes": 4,
+      "node_reduction_pct": 0.0,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I3",
+      "heuristic": "h1",
+      "depth": 2,
+      "minimax_time_ms": 9.248,
+      "alpha_beta_time_ms": 5.009,
+      "speedup": 1.85,
+      "minimax_nodes": 20,
+      "alpha_beta_nodes": 13,
+      "node_reduction_pct": 35.0,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I3",
+      "heuristic": "h2",
+      "depth": 1,
+      "minimax_time_ms": 2.193,
+      "alpha_beta_time_ms": 1.775,
+      "speedup": 1.24,
+      "minimax_nodes": 4,
+      "alpha_beta_nodes": 4,
+      "node_reduction_pct": 0.0,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I3",
+      "heuristic": "h2",
+      "depth": 2,
+      "minimax_time_ms": 10.941,
+      "alpha_beta_time_ms": 6.861,
+      "speedup": 1.59,
+      "minimax_nodes": 20,
+      "alpha_beta_nodes": 14,
+      "node_reduction_pct": 30.0,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I4",
+      "heuristic": "h1",
+      "depth": 1,
+      "minimax_time_ms": 1.821,
+      "alpha_beta_time_ms": 1.362,
+      "speedup": 1.34,
+      "minimax_nodes": 3,
+      "alpha_beta_nodes": 3,
+      "node_reduction_pct": 0.0,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I4",
+      "heuristic": "h1",
+      "depth": 2,
+      "minimax_time_ms": 7.618,
+      "alpha_beta_time_ms": 4.806,
+      "speedup": 1.59,
+      "minimax_nodes": 15,
+      "alpha_beta_nodes": 10,
+      "node_reduction_pct": 33.3,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I4",
+      "heuristic": "h2",
+      "depth": 1,
+      "minimax_time_ms": 1.838,
+      "alpha_beta_time_ms": 1.349,
+      "speedup": 1.36,
+      "minimax_nodes": 3,
+      "alpha_beta_nodes": 3,
+      "node_reduction_pct": 0.0,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I4",
+      "heuristic": "h2",
+      "depth": 2,
+      "minimax_time_ms": 6.525,
+      "alpha_beta_time_ms": 4.711,
+      "speedup": 1.39,
+      "minimax_nodes": 15,
+      "alpha_beta_nodes": 11,
+      "node_reduction_pct": 26.7,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I5",
+      "heuristic": "h1",
+      "depth": 1,
+      "minimax_time_ms": 0.65,
+      "alpha_beta_time_ms": 1.017,
+      "speedup": 0.64,
+      "minimax_nodes": 3,
+      "alpha_beta_nodes": 3,
+      "node_reduction_pct": 0.0,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I5",
+      "heuristic": "h1",
+      "depth": 2,
+      "minimax_time_ms": 1.738,
+      "alpha_beta_time_ms": 0.95,
+      "speedup": 1.83,
+      "minimax_nodes": 11,
+      "alpha_beta_nodes": 5,
+      "node_reduction_pct": 54.5,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I5",
+      "heuristic": "h2",
+      "depth": 1,
+      "minimax_time_ms": 0.746,
+      "alpha_beta_time_ms": 0.526,
+      "speedup": 1.42,
+      "minimax_nodes": 3,
+      "alpha_beta_nodes": 3,
+      "node_reduction_pct": 0.0,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I5",
+      "heuristic": "h2",
+      "depth": 2,
+      "minimax_time_ms": 2.315,
+      "alpha_beta_time_ms": 0.951,
+      "speedup": 2.43,
+      "minimax_nodes": 11,
+      "alpha_beta_nodes": 5,
+      "node_reduction_pct": 54.5,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I6",
+      "heuristic": "h1",
+      "depth": 1,
+      "minimax_time_ms": 4.362,
+      "alpha_beta_time_ms": 3.767,
+      "speedup": 1.16,
+      "minimax_nodes": 4,
+      "alpha_beta_nodes": 4,
+      "node_reduction_pct": 0.0,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I6",
+      "heuristic": "h1",
+      "depth": 2,
+      "minimax_time_ms": 11.783,
+      "alpha_beta_time_ms": 9.052,
+      "speedup": 1.3,
+      "minimax_nodes": 20,
+      "alpha_beta_nodes": 13,
+      "node_reduction_pct": 35.0,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I6",
+      "heuristic": "h2",
+      "depth": 1,
+      "minimax_time_ms": 3.849,
+      "alpha_beta_time_ms": 3.649,
+      "speedup": 1.05,
+      "minimax_nodes": 4,
+      "alpha_beta_nodes": 4,
+      "node_reduction_pct": 0.0,
+      "scores_match": true,
+      "same_best_action": true
+    },
+    {
+      "instance_id": "I6",
+      "heuristic": "h2",
+      "depth": 2,
+      "minimax_time_ms": 14.009,
+      "alpha_beta_time_ms": 9.33,
+      "speedup": 1.5,
+      "minimax_nodes": 20,
+      "alpha_beta_nodes": 16,
+      "node_reduction_pct": 20.0,
+      "scores_match": true,
+      "same_best_action": true
+    }
+  ],
+  "heuristics": {
+    "h1": {
+      "runs": 24,
+      "mean_time_ms": 1508.387,
+      "mean_score": 1.1
+    },
+    "h2": {
+      "runs": 24,
+      "mean_time_ms": 1539.475,
+      "mean_score": 1.1
+    }
+  },
+  "win_rates": {
+    "h1_vs_greedy": {
+      "games": 12,
+      "ai_wins": 12,
+      "losses": 0,
+      "draws": 0,
+      "win_rate_pct": 100.0,
+      "mean_game_length": 11.3
+    },
+    "h2_vs_greedy": {
+      "games": 12,
+      "ai_wins": 12,
+      "losses": 0,
+      "draws": 0,
+      "win_rate_pct": 100.0,
+      "mean_game_length": 11.3
+    },
+    "h1_vs_h2": {
+      "games": 12,
+      "ai_wins": 5,
+      "losses": 6,
+      "draws": 1,
+      "win_rate_pct": 41.7,
+      "mean_game_length": 15.4
+    },
+    "h1_vs_random": {
+      "games": 12,
+      "ai_wins": 12,
+      "losses": 0,
+      "draws": 0,
+      "win_rate_pct": 100.0,
+      "mean_game_length": 11.5
+    }
+  }
+}
