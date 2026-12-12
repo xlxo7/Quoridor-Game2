@@ -112,13 +112,13 @@ def main():
                     wall_orientation
                 )
 
-                action_done = False
-
+                # A click near a wall groove is a wall-placement attempt ONLY.
+                # If the wall is rejected, do not fall through to a pawn move:
+                # the same pixel also maps to a cell, which used to cause an
+                # unintended pawn move instead of a rejected wall.
                 if wall_position is not None:
-                    if game_state.place_wall(wall_position, wall_orientation):
-                        action_done = True
-
-                if not action_done:
+                    game_state.place_wall(wall_position, wall_orientation)
+                else:
                     new_position = pixels_to_cells(mouse_position)
 
                     if new_position is not None:
