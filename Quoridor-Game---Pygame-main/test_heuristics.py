@@ -353,5 +353,88 @@ class TestUIRegressionGuards(unittest.TestCase):
         self.assertNotIn('action_done', self.source)
 
 
+class TestNarrowCorridorRegression(unittest.TestCase):
+    """Live-play regression: depth-2 GUI agent used to shuffle sideways.
+
+    The walls and pawn positions come from the screenshots supplied on
+    13 December 2026. Blue is inside a horizontal corridor: only left and
+    right are legal from (6, 3), but a four-move route to row 8 is open via
+    the right-hand gap. The unbiased depth-2 agent preferred the left move
+    because its single modelled opponent reply could place a wall.
+    """
+
+    H_WALLS = {
+        (0, 0), (0, 2), (0, 5), (0, 7),
+        (1, 2), (1, 4), (1, 6),
+        (2, 0), (3, 1), (4, 0),
+        (5, 3), (6, 1), (6, 3),
+    }
+    V_WALLS = {(0, 3), (2, 4), (4, 2), (4, 4)}
+    RED_POSITION = (4, 5)
+    GOAL_PATH = [(6, 4), (6, 5), (7, 5), (8, 5)]
+
+    def corridor_state(self, blue_position=(6, 3), blue_walls=3):
+        state = GameState()
+        state.board.h_walls = set(self.H_WALLS)
+        state.board.v_walls = set(self.V_WALLS)
+        state.player1.set_position(blue_position)
+        state.player1.goal_row = 8
+        state.player2.set_position(self.RED_POSITION)
+        state.player2.goal_row = 0
+        state.player1.number_of_walls = blue_walls
+        state.player2.number_of_walls = 3
+        state.current_player = state.player1
+        state.next_player = state.player2
+        return state
+
+    def test_narrow_corridor_regression(self):
+        # Default / experiment behaviour: reproduces the reported sideways
+        # oscillation and does not complete the available four-move route.
+        state = self.corridor_state()
+        default_agent = AIAgent(state, 2, "h1")
+        self.assertEqual(default_agent.progress_weight, 0.0)
+        first_unbiased = default_agent.get_best_action(True)
+        self.assertEqual(first_unbiased, ("move", (6, 2)))
+
+        blue = first_unbiased[1]
+        walls = 3
+        positions = [blue]
+        for _ in range(3):
+            state = self.corridor_state(blue, walls)
+            action = AIAgent(
+                state, 2, "h1", progress_weight=0.0
+            ).get_best_action(True)
+            self.assertEqual(action[0], "move")
+            blue = action[1]
+            positions.append(blue)
+
+        self.assertEqual(positions, [(6, 2), (6, 3), (6, 2), (6, 3)])
+        self.assertNotEqual(blue[0], 8)
+
+        # GUI behaviour with the root progress preference: reaches the goal.
+        state = self.corridor_state()
+        first_fixed = AIAgent(
+            state, 2, "h1", progress_weight=1.0
+        ).get_best_action(True)
+        self.assertEqual(first_fixed, ("move", (6, 4)))
+
+        blue = first_fixed[1]
+        walls = 3
+        path = [blue]
+        for _ in range(3):
+            state = self.corridor_state(blue, walls)
+            action = AIAgent(
+                state, 2, "h1", progress_weight=1.0
+            ).get_best_action(True)
+            self.assertEqual(action[0], "move")
+            blue = action[1]
+            path.append(blue)
+            if blue[0] == 8:
+                break
+
+        self.assertEqual(path, self.GOAL_PATH)
+        self.assertEqual(blue[0], 8)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
