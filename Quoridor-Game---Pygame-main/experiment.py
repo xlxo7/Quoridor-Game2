@@ -223,7 +223,7 @@ def random_action(state, rng):
 
 def ai_action(state, heuristic, depth):
     is_player1 = state.current_player == state.player1
-    return AIAgent(state, depth, heuristic).get_best_action(is_player1)
+    return AIAgent(state, depth, heuristic, progress_weight=0.0).get_best_action(is_player1)
 
 
 def play_match(instance, matchup, game_index, args):

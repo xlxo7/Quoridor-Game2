@@ -12,7 +12,7 @@ def initialize_game(game_config, depth):
     game_state, human_player, ai_player = create_game(game_config)
 
     ai_agent = (
-        AIAgent(game_state, depth)
+        AIAgent(game_state, depth, progress_weight=1.0)
         if game_config["mode"] == "ai"
         else None
     )
