@@ -8,11 +8,17 @@ from utils_functions import *
 from AI.AIAgent import AIAgent
 from Game.GameState import GameState
 
-def initialize_game(game_config, depth):
+def initialize_game(game_config):
     game_state, human_player, ai_player = create_game(game_config)
 
     ai_agent = (
-        AIAgent(game_state, depth, progress_weight=1.0)
+        AIAgent(
+            game_state,
+            game_config.get("depth", 2),
+            heuristic=game_config.get("heuristic", "h1"),
+            progress_weight=1.0,
+            algorithm=game_config.get("algorithm", "alpha_beta"),
+        )
         if game_config["mode"] == "ai"
         else None
     )
@@ -41,8 +47,6 @@ def main():
     ai_player = None
     ai_agent = None
 
-    depth = 2
-
     wall_orientation = 'h'
     running = True
 
@@ -61,7 +65,7 @@ def main():
                 if settings is not None:
                     game_config = settings
                     game_state, human_player, ai_player, ai_agent, wall_orientation = initialize_game(
-                        game_config, depth
+                        game_config
                     )
                     app_state = "game"
 
@@ -88,7 +92,7 @@ def main():
                     
                     if restart_rect.collidepoint(mouse_position):
                         game_state, human_player, ai_player, ai_agent, wall_orientation = initialize_game(
-                            game_config, depth
+                            game_config
                         )
 
                     continue

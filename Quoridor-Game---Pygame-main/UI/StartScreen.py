@@ -14,6 +14,7 @@ class StartScreen:
         self.button_font = pygame.font.Font(None, 36)
         self.label_font = pygame.font.Font(None, 26)
         self.input_font = pygame.font.Font(None, 30)
+        self.option_font = pygame.font.Font(None, 28)
 
         self.mode = "ai"
 
@@ -24,16 +25,34 @@ class StartScreen:
 
         self.selected_color = "blue"
 
+        # AI search options (shown in "ai" mode only).
+        self.algorithm = "alpha_beta"
+        self.heuristic = "h1"
+        self.depth = 2
+
         self.ai_button = pygame.Rect(250, 220, 300, 65)
         self.two_players_button = pygame.Rect(650, 220, 300, 65)
 
-        self.start_button = pygame.Rect(400, 570, 400, 65)
+        self.start_button = pygame.Rect(400, 645, 400, 70)
 
-        self.player1_input = pygame.Rect(300, 370, 600, 50)
-        self.player2_input = pygame.Rect(300, 470, 600, 50)
+        self.player1_input = pygame.Rect(300, 355, 600, 48)
+        self.player2_input = pygame.Rect(300, 468, 600, 48)
 
-        self.blue_button = pygame.Rect(350, 470, 200, 55)
-        self.red_button = pygame.Rect(650, 470, 200, 55)
+        self.blue_button = pygame.Rect(350, 468, 200, 48)
+        self.red_button = pygame.Rect(650, 468, 200, 48)
+
+        self.algorithm_buttons = (
+            pygame.Rect(77, 558, 170, 46),
+            pygame.Rect(253, 558, 170, 46),
+        )
+        self.heuristic_buttons = (
+            pygame.Rect(427, 558, 170, 46),
+            pygame.Rect(603, 558, 170, 46),
+        )
+        self.depth_buttons = (
+            pygame.Rect(777, 558, 170, 46),
+            pygame.Rect(953, 558, 170, 46),
+        )
 
     def draw_text(self, text, font, color, center):
         surface = font.render(text, True, color)
@@ -77,7 +96,7 @@ class StartScreen:
                 "Enter your name",
                 self.label_font,
                 WALL_TEXT_COLOR,
-                (600, 340)
+                (600, 335)
             )
 
             self.draw_input(
@@ -90,7 +109,7 @@ class StartScreen:
                 "Choose your pawn",
                 self.label_font,
                 WALL_TEXT_COLOR,
-                (600, 445)
+                (600, 448)
             )
 
             self.draw_color_button(
@@ -107,13 +126,58 @@ class StartScreen:
                 PLAYER2_COLOR
             )
 
+            self.draw_text(
+                "Algorithm",
+                self.label_font,
+                WALL_TEXT_COLOR,
+                (250, 540)
+            )
+            self.draw_mode_button(
+                self.algorithm_buttons[0], "Alpha-Beta",
+                self.algorithm == "alpha_beta", self.option_font
+            )
+            self.draw_mode_button(
+                self.algorithm_buttons[1], "Minimax",
+                self.algorithm == "minimax", self.option_font
+            )
+
+            self.draw_text(
+                "Heuristic",
+                self.label_font,
+                WALL_TEXT_COLOR,
+                (600, 540)
+            )
+            self.draw_mode_button(
+                self.heuristic_buttons[0], "H1",
+                self.heuristic == "h1", self.option_font
+            )
+            self.draw_mode_button(
+                self.heuristic_buttons[1], "H2",
+                self.heuristic == "h2", self.option_font
+            )
+
+            self.draw_text(
+                "Depth",
+                self.label_font,
+                WALL_TEXT_COLOR,
+                (950, 540)
+            )
+            self.draw_mode_button(
+                self.depth_buttons[0], "1",
+                self.depth == 1, self.option_font
+            )
+            self.draw_mode_button(
+                self.depth_buttons[1], "2",
+                self.depth == 2, self.option_font
+            )
+
         else:
 
             self.draw_text(
                 "Player 1 Name",
                 self.label_font,
                 WALL_TEXT_COLOR,
-                (600, 345)
+                (600, 335)
             )
 
             self.draw_input(
@@ -126,7 +190,7 @@ class StartScreen:
                 "Player 2 Name",
                 self.label_font,
                 WALL_TEXT_COLOR,
-                (600, 445)
+                (600, 448)
             )
 
             self.draw_input(
@@ -141,7 +205,7 @@ class StartScreen:
             True
         )
 
-    def draw_mode_button(self, rect, text, selected):
+    def draw_mode_button(self, rect, text, selected, font=None):
 
         color = WALL_TEXT_COLOR if selected else GRID_COLOR
 
@@ -156,7 +220,7 @@ class StartScreen:
 
         self.draw_text(
             text,
-            self.button_font,
+            font if font is not None else self.button_font,
             text_color,
             rect.center
         )
@@ -247,6 +311,24 @@ class StartScreen:
                 elif self.red_button.collidepoint(mouse_pos):
                     self.selected_color = "red"
 
+                elif self.algorithm_buttons[0].collidepoint(mouse_pos):
+                    self.algorithm = "alpha_beta"
+
+                elif self.algorithm_buttons[1].collidepoint(mouse_pos):
+                    self.algorithm = "minimax"
+
+                elif self.heuristic_buttons[0].collidepoint(mouse_pos):
+                    self.heuristic = "h1"
+
+                elif self.heuristic_buttons[1].collidepoint(mouse_pos):
+                    self.heuristic = "h2"
+
+                elif self.depth_buttons[0].collidepoint(mouse_pos):
+                    self.depth = 1
+
+                elif self.depth_buttons[1].collidepoint(mouse_pos):
+                    self.depth = 2
+
             if self.start_button.collidepoint(mouse_pos):
                 player1_name = self.player1_name.strip() or "Player 1"
 
@@ -259,7 +341,10 @@ class StartScreen:
                     "mode": self.mode,
                     "player1_name": player1_name,
                     "player2_name": player2_name,
-                    "selected_color": self.selected_color
+                    "selected_color": self.selected_color,
+                    "algorithm": self.algorithm,
+                    "heuristic": self.heuristic,
+                    "depth": self.depth
                 }
                 
         elif event.type == pygame.TEXTINPUT:

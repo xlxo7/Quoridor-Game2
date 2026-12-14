@@ -9,8 +9,11 @@ Run from the project folder (the one that contains main.py, Game/ and AI/):
     python -m unittest -v test_heuristics
     python test_heuristics.py
 
-Only the Python standard library is needed: no display, no pygame window,
-no network and no extra files. Works on Windows, macOS and Linux.
+Only the Python standard library is needed for the game-logic tests: no
+display, no pygame window, no network and no extra files. The start-screen
+option tests additionally need pygame (already required by the game) and
+are skipped automatically when it is missing. Works on Windows, macOS and
+Linux.
 """
 
 import ast
@@ -434,6 +437,98 @@ class TestNarrowCorridorRegression(unittest.TestCase):
 
         self.assertEqual(path, self.GOAL_PATH)
         self.assertEqual(blue[0], 8)
+
+
+class TestAIAgentAlgorithmChoice(unittest.TestCase):
+    """AIAgent runs plain Minimax or Alpha-Beta (start-screen option)."""
+
+    def test_minimax_matches_alpha_beta(self):
+        state = GameState()
+        action_mm = AIAgent(
+            state, 1, "h1", 0.0, algorithm="minimax"
+        ).get_best_action(True)
+        action_ab = AIAgent(
+            state, 1, "h1", 0.0, algorithm="alpha_beta"
+        ).get_best_action(True)
+        self.assertIsNotNone(action_mm)
+        self.assertEqual(action_mm, action_ab)
+
+    def test_default_algorithm_is_alpha_beta(self):
+        agent = AIAgent(GameState(), 1)
+        self.assertEqual(agent.algorithm, "alpha_beta")
+        self.assertEqual(agent.heuristic, "h1")
+
+    def test_unknown_algorithm_is_rejected(self):
+        with self.assertRaises(ValueError):
+            AIAgent(GameState(), 1, algorithm="mcts")
+
+    def test_agent_records_its_options(self):
+        agent = AIAgent(GameState(), 2, "h2", 0.0, algorithm="minimax")
+        self.assertEqual(agent.algorithm, "minimax")
+        self.assertEqual(agent.heuristic, "h2")
+        self.assertEqual(agent.depth, 2)
+
+
+class TestStartScreenSearchOptions(unittest.TestCase):
+    """Start-screen options (algorithm / heuristic / depth) reach the AI."""
+
+    @classmethod
+    def setUpClass(cls):
+        import os
+        os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+        try:
+            import pygame
+            pygame.font.init()
+        except Exception:
+            raise unittest.SkipTest("pygame not installed")
+        from UI.StartScreen import StartScreen
+        cls.pygame = pygame
+        cls.StartScreen = StartScreen
+
+    def make_screen(self):
+        window = self.pygame.Surface((1200, 760))
+        return self.StartScreen(window)
+
+    def click(self, screen, rect):
+        event = self.pygame.event.Event(
+            self.pygame.MOUSEBUTTONDOWN, {"pos": rect.center, "button": 1}
+        )
+        return screen.handle_event(event)
+
+    def test_option_clicks_reach_settings_dict(self):
+        screen = self.make_screen()
+        self.click(screen, screen.algorithm_buttons[1])   # Minimax
+        self.click(screen, screen.heuristic_buttons[1])   # H2
+        self.click(screen, screen.depth_buttons[0])       # depth 1
+        settings = self.click(screen, screen.start_button)
+        self.assertEqual(settings["mode"], "ai")
+        self.assertEqual(settings["algorithm"], "minimax")
+        self.assertEqual(settings["heuristic"], "h2")
+        self.assertEqual(settings["depth"], 1)
+
+    def test_defaults_match_original_behaviour(self):
+        screen = self.make_screen()
+        self.assertEqual(
+            (screen.algorithm, screen.heuristic, screen.depth),
+            ("alpha_beta", "h1", 2)
+        )
+        settings = self.click(screen, screen.start_button)
+        self.assertEqual(settings["algorithm"], "alpha_beta")
+        self.assertEqual(settings["heuristic"], "h1")
+        self.assertEqual(settings["depth"], 2)
+
+    def test_settings_reach_ai_agent(self):
+        screen = self.make_screen()
+        self.click(screen, screen.algorithm_buttons[1])
+        self.click(screen, screen.heuristic_buttons[1])
+        self.click(screen, screen.depth_buttons[0])
+        settings = self.click(screen, screen.start_button)
+        import main
+        _, _, _, agent, _ = main.initialize_game(settings)
+        self.assertEqual(
+            (agent.algorithm, agent.heuristic, agent.depth),
+            ("minimax", "h2", 1)
+        )
 
 
 if __name__ == '__main__':
