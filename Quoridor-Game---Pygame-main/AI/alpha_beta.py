@@ -8,7 +8,6 @@ def alpha_beta(
     if stats is not None:
         stats["nodes"] += 1
 
-    # Terminal state
     if current_state.winner is not None:
         AI_player = (
             current_state.player1 if is_AI_player1

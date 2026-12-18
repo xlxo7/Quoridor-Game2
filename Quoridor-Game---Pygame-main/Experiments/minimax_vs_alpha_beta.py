@@ -1,8 +1,3 @@
-# DEPRECATED (Step 6): superseded by ../experiment.py - the unified
-# protocol with a fixed seed, 6 test instances and CSV/JSON output.
-# From the project root run:  python experiment.py --mode all
-# This file is kept only as a legacy demo; do not cite its numbers
-# in the report.
 
 from Game.GameState import GameState
 from AI.minimax import minimax
@@ -29,15 +24,12 @@ for heuristic in ["h1", "h2"]:
         minimax_scores = []
         alpha_beta_scores = []
 
-        # Warm-up
         for _ in range(WARMUP_RUNS):
             minimax(state, depth, True, True, heuristic)
             alpha_beta(state, depth, True, True, heuristic=heuristic)
 
-        # Actual experiments
         for run in range(TEST_RUNS):
 
-            # Minimax
             minimax_stats = {"nodes": 0}
 
             start = perf_counter()
@@ -49,7 +41,6 @@ for heuristic in ["h1", "h2"]:
 
             minimax_time = perf_counter() - start
 
-            # Alpha-Beta
             alpha_beta_stats = {
                 "nodes": 0,
                 "pruned": 0

@@ -85,13 +85,11 @@ class Renderer:
             border_radius=16
         )
 
-        # Player name
         font = pygame.font.SysFont("arial", 24, bold=True)
         name_text = font.render(player.name, True, TEXT_COLOR)
 
         self.window.blit(name_text, (x + 20, y + 20))
 
-        # Player color
         pygame.draw.circle(
             self.window,
             player.color,
@@ -99,7 +97,6 @@ class Renderer:
             12
         )
 
-        # Remaining walls
         small_font = pygame.font.SysFont("arial", 18)
         walls_text = small_font.render(
             f"Walls left: {player.current_number_of_walls()}",
@@ -109,7 +106,6 @@ class Renderer:
 
         self.window.blit(walls_text, (x + 20, y + 125))
 
-        # Turn status
         status = "Your Turn" if is_current else "Waiting"
 
         status_text = small_font.render(

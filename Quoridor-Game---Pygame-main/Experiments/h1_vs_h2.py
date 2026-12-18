@@ -1,8 +1,3 @@
-# DEPRECATED (Step 6): superseded by ../experiment.py - the unified
-# protocol with a fixed seed, 6 test instances and CSV/JSON output.
-# From the project root run:  python experiment.py --mode all
-# This file is kept only as a legacy demo; do not cite its numbers
-# in the report.
 
 from Game.GameState import GameState
 from AI.AIAgent import AIAgent
@@ -22,7 +17,6 @@ for game_number in range(NUM_GAMES):
 
     state = GameState()
 
-    # Four balanced combinations
     scenario = game_number % 4
 
     if scenario == 0:
@@ -52,7 +46,6 @@ for game_number in range(NUM_GAMES):
         else state.player1
     )
 
-    # Remaining game loop stays unchanged
 
     turn_count = 0
 

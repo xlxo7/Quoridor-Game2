@@ -4,19 +4,6 @@ from Game.pathfinding import shortest_path
 
 
 class AIAgent:
-    """Depth-limited Minimax / Alpha-Beta root search.
-
-    ``algorithm`` picks the search used at every node: ``"alpha_beta"``
-    (default) prunes branches with alpha/beta bounds, ``"minimax"`` explores
-    the full tree. Both return the same minimax value; alpha-beta is faster.
-
-    ``progress_weight`` is a GUI-only anti-oscillation aid. At depth 2 a
-    narrow wall corridor can make two sideways moves look better than the
-    forward move, because the single modelled opponent reply may place a
-    wall. A small preference for reducing the AI's own BFS distance breaks
-    that horizon-effect loop. The default 0.0 keeps experiment.py and every
-    reported measurement identical to the unbiased agent.
-    """
 
     def __init__(self, state, depth, heuristic="h1", progress_weight=0.0,
                  algorithm="alpha_beta"):
@@ -91,7 +78,6 @@ class AIAgent:
                 best_score = score
                 best_action = action
 
-            # Alpha pruning must use the raw minimax value, not the biased one.
             raw_best_score = max(raw_best_score, raw_score)
             alpha = max(alpha, raw_best_score)
 

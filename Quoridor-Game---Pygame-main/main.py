@@ -86,7 +86,6 @@ def main():
 
                 mouse_position = event.pos
 
-                # RESTART BUTTON
                 if game_state.winner is not None:
                     restart_rect = renderer.get_restart_button_rect()
                     
@@ -116,10 +115,6 @@ def main():
                     wall_orientation
                 )
 
-                # A click near a wall groove is a wall-placement attempt ONLY.
-                # If the wall is rejected, do not fall through to a pawn move:
-                # the same pixel also maps to a cell, which used to cause an
-                # unintended pawn move instead of a rejected wall.
                 if wall_position is not None:
                     game_state.place_wall(wall_position, wall_orientation)
                 else:
@@ -194,7 +189,6 @@ def main():
 
         pygame.display.update()
     
-        # AI turn
         if (game_config["mode"] == "ai" and game_state.winner is None and game_state.current_player == ai_player):
     
             ai_is_player1 = ai_player == game_state.player1

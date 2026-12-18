@@ -30,39 +30,6 @@ Players can either move their pawn or place a wall during their turn. A wall can
 - **Alpha-Beta Pruning** — Reduces the search space.
 - **Breadth-First Search (BFS)** — Calculates shortest paths and validates wall placement.
 
-## Project Structure
-
-```text
-Quoridor/
-│
-├── AI/
-│   ├── AIAgent.py
-│   ├── minimax.py
-│   └── alpha_beta.py
-│
-├── Experiments/
-│   ├── minimax_vs_alpha_beta.py
-│   ├── experiment_vs_random.py
-│   ├── experiment_vs_greedy.py
-│   └── h1_vs_h2.py
-│
-├── Game/
-│   ├── Board.py
-│   ├── GameState.py
-│   ├── Player.py
-│   └── pathfinding.py
-│
-├── UI/
-│   ├── Renderer.py
-│   └── StartScreen.py
-│
-├── constants.py
-├── utils_functions.py
-├── main.py
-├── testReport.md
-└── .gitignore
-```
-
 ## Installation and Execution
 
 ### Requirements
@@ -118,6 +85,13 @@ The core game mechanics, graphical interface, AI integration, experiments and do
 
 ## Team Members
 
+Team Number: 134 — Discussion with TA Amr Gamal
+
 | Name | ID | Contribution |
 |---|---|---|
-| [Member 1] | [ID] | [Contribution] |
+| سلمى سيد محمود احمد | 212231310 | Shared contribution — code, experiments, documentation |
+| محمد خالد محمد مصطفى | 212401050 | Shared contribution — code, experiments, documentation |
+| منار شمس الدين محمد احمد | 212401108 | Shared contribution — code, experiments, documentation |
+| عمر محمد هاشم عثمان | 212401196 | Shared contribution — code, experiments, documentation |
+| محمد احمد محمد محمد | 212401255 | Shared contribution — code, experiments, documentation |
+| حسام ابراهيم امين ابراهيم | 212401422 | Shared contribution — code, experiments, documentation |

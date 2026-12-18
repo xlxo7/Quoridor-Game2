@@ -4,14 +4,9 @@ from Game.pathfinding import shortest_path
 from constants import *
 from copy import deepcopy
 
-# ---------------------------------------------------------------------------
-# Heuristic weights (documented in "Implemented AI Algorithms" in the report)
-# The race (shortest-path difference) is the dominant term; the other terms
-# are deliberately kept small so they refine decisions without overriding it.
-# ---------------------------------------------------------------------------
-W_WIN_THREAT = 3.0   # bonus/penalty when a player is one step from the goal
-W_WALL = 0.1         # value of one remaining wall            (H2 only)
-W_MOBILITY = 0.3     # value of one extra legal pawn move     (H2 only)
+W_WIN_THREAT = 3.0
+W_WALL = 0.1
+W_MOBILITY = 0.3
 
 
 class GameState:
@@ -53,16 +48,6 @@ class GameState:
         return False
         
     def is_wall_placement_legal(self, position, orientation):
-        """Single source of truth for wall legality.
-
-        Checks the player's wall budget, the board rules (boundaries,
-        overlap, crossing) AND the no-trapping rule: both players must
-        still have a path to their goal. place_wall(), get_legal_actions()
-        and the UI preview all use this so they can never disagree.
-
-        The path check uses the wall-only shortest_path (pawns ignored),
-        which is the standard Quoridor no-trapping rule.
-        """
         if self.current_player.current_number_of_walls() < 1:
             return False
 
@@ -90,12 +75,10 @@ class GameState:
     def get_legal_actions(self):
         legal_actions = []
         
-        #moves
         legal_moves = self.board.get_legal_moves(self.current_player.get_position(), self.next_player.get_position())
         for legal_move in legal_moves:
             legal_actions.append(("move", legal_move))
         
-        # walls
         if self.current_player.current_number_of_walls() > 0:
             for row in range(GRID_ROW - 1):
                 for col in range(GRID_COL - 1):
@@ -121,23 +104,6 @@ class GameState:
         return False
     
     def evaluate(self, is_AI_player1, heuristic="h1"):
-        """Score a board state from the AI player's point of view.
-
-        H1 (race + threats): shortest-path difference for both players,
-        plus a bonus/penalty when someone is one step from winning.
-        H2 (composite): H1 plus remaining walls and pawn mobility.
-
-        Note: the old "+/-0.5 side-to-move" term was removed because, at a
-        fixed search depth, the side to move is identical at every leaf, so
-        that term was a constant and could not affect any decision. The
-        "tempo advantage" is now measured from the board itself (who is
-        ahead in the race, and who has an immediate winning threat).
-
-        Distances come from the wall-only BFS (see pathfinding.py): a jump
-        over the opponent can make the reported distance one step larger
-        than the real number of moves. This approximation is documented and
-        measured in the report rather than hidden in the code.
-        """
         opponent = self.player2 if is_AI_player1 else self.player1
         AI_player = self.player1 if is_AI_player1 else self.player2
 
@@ -165,10 +131,8 @@ class GameState:
         if opponent_distance is None:
             return float("inf")
 
-        # Race / tempo: how many moves ahead of the opponent the AI is.
         race_score = opponent_distance - AI_distance
 
-        # Real, position-dependent tempo signal: an immediate winning threat.
         threat_score = 0.0
         if AI_distance == 1:
             threat_score += W_WIN_THREAT

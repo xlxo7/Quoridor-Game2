@@ -25,7 +25,6 @@ class StartScreen:
 
         self.selected_color = "blue"
 
-        # AI search options (shown in "ai" mode only).
         self.algorithm = "alpha_beta"
         self.heuristic = "h1"
         self.depth = 2
@@ -77,7 +76,6 @@ class StartScreen:
             (600, 165)
         )
 
-        # Game modes
         self.draw_mode_button(
             self.ai_button,
             "VS Computer",
@@ -286,7 +284,6 @@ class StartScreen:
 
             mouse_pos = event.pos
             
-            # Select game mode
             if self.ai_button.collidepoint(mouse_pos):
                 self.mode = "ai"
                 self.selected_input = None
@@ -295,14 +292,12 @@ class StartScreen:
                 self.mode = "two_players"
                 self.selected_input = None
 
-            # Select name input
             elif self.player1_input.collidepoint(mouse_pos):
                 self.selected_input = "player1"
 
             elif self.mode == "two_players" and self.player2_input.collidepoint(mouse_pos):
                 self.selected_input = "player2"
 
-            # Select player color
             elif self.mode == "ai":
 
                 if self.blue_button.collidepoint(mouse_pos):

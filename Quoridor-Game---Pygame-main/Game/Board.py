@@ -18,20 +18,17 @@ class Board:
             
             
     def is_wall_legal(self, position, orientation):
-        # Check count of walls
         if self.total_walls_count() >= TOTAL_WALLS:
             return False
         
         if position == None or orientation not in ('v', 'h'):
             return False
         
-        # Check boundaries
         row, col = position
         
         if not (0 <= row < GRID_ROW - 1 and 0 <= col < GRID_COL - 1):
             return False
         
-        # Check overlapping = add another wall on a place has already wall
         v_non_allowd_positions = [(row - 1, col), (row, col) ,(row + 1, col)]
         h_non_allowd_positions = [(row, col - 1), (row, col) ,(row, col + 1)]
         
@@ -44,7 +41,6 @@ class Board:
                 if pos in self.v_walls:
                     return False
         
-        # Check crossing
         if orientation == 'h':
             if position in self.v_walls:
                 return False

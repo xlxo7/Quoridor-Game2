@@ -1,20 +1,3 @@
-"""Real regression tests for the Quoridor project.
-
-This file used to be a print-only script with no assertions; it is now a
-proper unittest suite. If a rule breaks, a test FAILS and names the rule.
-
-Run from the project folder (the one that contains main.py, Game/ and AI/):
-
-    python -m unittest -v                  (recommended: auto-discovery)
-    python -m unittest -v test_heuristics
-    python test_heuristics.py
-
-Only the Python standard library is needed for the game-logic tests: no
-display, no pygame window, no network and no extra files. The start-screen
-option tests additionally need pygame (already required by the game) and
-are skipped automatically when it is missing. Works on Windows, macOS and
-Linux.
-"""
 
 import ast
 import unittest
@@ -28,15 +11,11 @@ from AI.alpha_beta import alpha_beta
 from AI.AIAgent import AIAgent
 
 
-# A deliberately small, fully deterministic no-trapping position:
-# two walls leave both pawns connected; the third wall is structurally legal
-# (no overlap / crossing) but would seal Player 2 away from its goal.
 TRAP_WALLS = [((7, 4), 'v'), ((7, 3), 'h')]
 TRAP_CANDIDATE = ((7, 2), 'v')
 
 
 def state_with_walls(walls):
-    """Build a state with walls placed directly on the board (test fixture)."""
     state = GameState()
     for position, orientation in walls:
         assert state.board.is_wall_legal(position, orientation)
@@ -45,10 +24,6 @@ def state_with_walls(walls):
 
 
 def restricted_state():
-    """A state where nobody has walls left: only pawn moves are generated.
-
-    Keeps the search tests fast while still checking real minimax recursion.
-    """
     state = GameState()
     state.player1.number_of_walls = 0
     state.player2.number_of_walls = 0
@@ -117,7 +92,7 @@ class TestPawnMovesAndJumps(unittest.TestCase):
 
     def test_wall_blocks_a_single_step(self):
         board = Board()
-        board.add_wall((4, 4), 'h')  # blocks (4,4)<->(5,4)
+        board.add_wall((4, 4), 'h')
         moves = board.get_legal_moves((4, 4), (8, 4))
         self.assertNotIn((5, 4), moves)
         self.assertIn((3, 4), moves)
@@ -126,13 +101,13 @@ class TestPawnMovesAndJumps(unittest.TestCase):
 
     def test_straight_jump_over_opponent(self):
         moves = Board().get_legal_moves((4, 4), (4, 5))
-        self.assertIn((4, 6), moves)          # jump lands two squares away
-        self.assertNotIn((4, 5), moves)       # cannot land on opponent
+        self.assertIn((4, 6), moves)
+        self.assertNotIn((4, 5), moves)
         self.assertEqual(set(moves), {(4, 3), (3, 4), (5, 4), (4, 6)})
 
     def test_blocked_straight_jump_uses_diagonals(self):
         board = Board()
-        board.add_wall((4, 5), 'v')           # blocks (4,5)<->(4,6)
+        board.add_wall((4, 5), 'v')
         moves = board.get_legal_moves((4, 4), (4, 5))
         self.assertNotIn((4, 6), moves)
         self.assertIn((3, 5), moves)
@@ -140,8 +115,8 @@ class TestPawnMovesAndJumps(unittest.TestCase):
 
     def test_diagonal_jump_respects_walls(self):
         board = Board()
-        board.add_wall((4, 5), 'v')           # blocks straight jump
-        board.add_wall((3, 5), 'h')           # blocks upper diagonal
+        board.add_wall((4, 5), 'v')
+        board.add_wall((3, 5), 'h')
         moves = board.get_legal_moves((4, 4), (4, 5))
         self.assertNotIn((3, 5), moves)
         self.assertIn((5, 5), moves)
@@ -164,13 +139,10 @@ class TestNoTrappingAndWallPlacement(unittest.TestCase):
         state = state_with_walls(TRAP_WALLS)
         position, orientation = TRAP_CANDIDATE
 
-        # Both players still have a path before the candidate wall.
         self.assertIsNotNone(shortest_path(state.board, (0, 4), 8))
         self.assertIsNotNone(shortest_path(state.board, (8, 4), 0))
 
-        # The OLD preview only asked the board => would have shown "legal".
         self.assertTrue(state.board.is_wall_legal(position, orientation))
-        # The unified check (UI preview + engine + AI) must refuse it.
         self.assertFalse(state.is_wall_placement_legal(position, orientation))
 
         state.board.add_wall(position, orientation)
@@ -215,8 +187,8 @@ class TestNoTrappingAndWallPlacement(unittest.TestCase):
 
     def test_overlapping_wall_is_refused_without_moving_pawn(self):
         state = GameState()
-        self.assertTrue(state.place_wall((0, 4), 'h'))   # Player 1
-        self.assertTrue(state.apply_action(("move", (8, 3))))  # Player 2
+        self.assertTrue(state.place_wall((0, 4), 'h'))
+        self.assertTrue(state.apply_action(("move", (8, 3))))
         pawn_before = state.player2.get_position()
         self.assertFalse(state.place_wall((0, 4), 'h'))
         self.assertEqual(state.player2.get_position(), pawn_before)
@@ -266,20 +238,19 @@ class TestHeuristics(unittest.TestCase):
 
     def test_race_and_win_threat(self):
         state = GameState()
-        state.player1.position = (7, 4)       # one step from goal
+        state.player1.position = (7, 4)
         self.assertAlmostEqual(state.evaluate(True, 'h1'), 10.0)
 
         state2 = GameState()
-        state2.player2.position = (1, 4)      # opponent one step from goal
+        state2.player2.position = (1, 4)
         self.assertAlmostEqual(state2.evaluate(True, 'h1'), -10.0)
 
     def test_h2_adds_walls_and_mobility(self):
         state = GameState()
-        state.player1.number_of_walls = 7     # asymmetric wall count
+        state.player1.number_of_walls = 7
         h1 = state.evaluate(True, 'h1')
         h2 = state.evaluate(True, 'h2')
         self.assertNotAlmostEqual(h1, h2)
-        # W_WALL = 0.1, three walls missing, mobility is symmetric here.
         self.assertAlmostEqual(h2 - h1, -0.3)
 
     def test_terminal_states(self):
@@ -335,12 +306,6 @@ class TestSearchAlgorithms(unittest.TestCase):
 
 
 class TestUIRegressionGuards(unittest.TestCase):
-    """Source-level guards for the Step 1/Step 2 fixes.
-
-    The pygame click loop needs a display to run, so these two checks make
-    sure main.py still delegates wall legality to the one unified function
-    and still has no pawn-move fall-through after a rejected wall.
-    """
 
     def setUp(self):
         self.source = Path(__file__).with_name('main.py').read_text()
@@ -357,14 +322,6 @@ class TestUIRegressionGuards(unittest.TestCase):
 
 
 class TestNarrowCorridorRegression(unittest.TestCase):
-    """Live-play regression: depth-2 GUI agent used to shuffle sideways.
-
-    The walls and pawn positions come from the screenshots supplied on
-    13 December 2026. Blue is inside a horizontal corridor: only left and
-    right are legal from (6, 3), but a four-move route to row 8 is open via
-    the right-hand gap. The unbiased depth-2 agent preferred the left move
-    because its single modelled opponent reply could place a wall.
-    """
 
     H_WALLS = {
         (0, 0), (0, 2), (0, 5), (0, 7),
@@ -391,8 +348,6 @@ class TestNarrowCorridorRegression(unittest.TestCase):
         return state
 
     def test_narrow_corridor_regression(self):
-        # Default / experiment behaviour: reproduces the reported sideways
-        # oscillation and does not complete the available four-move route.
         state = self.corridor_state()
         default_agent = AIAgent(state, 2, "h1")
         self.assertEqual(default_agent.progress_weight, 0.0)
@@ -414,7 +369,6 @@ class TestNarrowCorridorRegression(unittest.TestCase):
         self.assertEqual(positions, [(6, 2), (6, 3), (6, 2), (6, 3)])
         self.assertNotEqual(blue[0], 8)
 
-        # GUI behaviour with the root progress preference: reaches the goal.
         state = self.corridor_state()
         first_fixed = AIAgent(
             state, 2, "h1", progress_weight=1.0
@@ -440,7 +394,6 @@ class TestNarrowCorridorRegression(unittest.TestCase):
 
 
 class TestAIAgentAlgorithmChoice(unittest.TestCase):
-    """AIAgent runs plain Minimax or Alpha-Beta (start-screen option)."""
 
     def test_minimax_matches_alpha_beta(self):
         state = GameState()
@@ -470,7 +423,6 @@ class TestAIAgentAlgorithmChoice(unittest.TestCase):
 
 
 class TestStartScreenSearchOptions(unittest.TestCase):
-    """Start-screen options (algorithm / heuristic / depth) reach the AI."""
 
     @classmethod
     def setUpClass(cls):
@@ -497,9 +449,9 @@ class TestStartScreenSearchOptions(unittest.TestCase):
 
     def test_option_clicks_reach_settings_dict(self):
         screen = self.make_screen()
-        self.click(screen, screen.algorithm_buttons[1])   # Minimax
-        self.click(screen, screen.heuristic_buttons[1])   # H2
-        self.click(screen, screen.depth_buttons[0])       # depth 1
+        self.click(screen, screen.algorithm_buttons[1])
+        self.click(screen, screen.heuristic_buttons[1])
+        self.click(screen, screen.depth_buttons[0])
         settings = self.click(screen, screen.start_button)
         self.assertEqual(settings["mode"], "ai")
         self.assertEqual(settings["algorithm"], "minimax")

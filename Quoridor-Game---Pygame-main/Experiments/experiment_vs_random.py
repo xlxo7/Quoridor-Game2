@@ -1,8 +1,3 @@
-# DEPRECATED (Step 6): superseded by ../experiment.py - the unified
-# protocol with a fixed seed, 6 test instances and CSV/JSON output.
-# From the project root run:  python experiment.py --mode all
-# This file is kept only as a legacy demo; do not cite its numbers
-# in the report.
 
 import random
 from Game.GameState import GameState
@@ -21,7 +16,6 @@ for game_number in range(NUM_GAMES):
 
     state = GameState()
 
-    # Alternate AI position
     ai_is_player1 = (game_number % 2 == 0)
 
     ai_player = state.player1 if ai_is_player1 else state.player2
